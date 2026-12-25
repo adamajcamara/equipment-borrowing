@@ -5,6 +5,8 @@ import Register from './pages/Register';
 import Items from './pages/Items';
 import Requests from './pages/Requests';
 import ItemForm from './pages/ItemForm';
+import ItemDetails from './pages/ItemDetails';
+import RequestDetails from './pages/RequestDetails';
 
 const Protected = ({ children }) =>
   localStorage.getItem('token') ? children : <Navigate to="/login" />;
@@ -19,8 +21,10 @@ export default function App() {
      <Route path="/register" element={<Register />} />
      <Route path="/" element={<Protected><Items /></Protected>} />
      <Route path="/requests" element={<Protected><Requests /></Protected>} />
-       <Route path="/items/new" element={<Protected><AdminOnly><ItemForm /></AdminOnly></Protected>} />
-<Route path="/items/:id/edit" element={<Protected><AdminOnly><ItemForm /></AdminOnly></Protected>} />
+     <Route path="/items/new" element={<Protected><AdminOnly><ItemForm /></AdminOnly></Protected>} />
+     <Route path="/items/:id/edit" element={<Protected><AdminOnly><ItemForm /></AdminOnly></Protected>} />
+     <Route path="/items/:id" element={<Protected><ItemDetails /></Protected>} />
+     <Route path="/requests/:id" element={<Protected><RequestDetails /></Protected>} />
     </Routes>
   );
 }

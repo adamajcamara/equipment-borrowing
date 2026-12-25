@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import api from '../api';
+import { getItems, deleteItem } from '../services/itemService';
 import BorrowForm from '../components/BorrowForm';
 
 export default function Items() {
@@ -15,7 +15,7 @@ export default function Items() {
   useEffect(() => {
     setLoading(true);
     setError('');
-    api.get('/items', { params: { search, page } })
+    getItems({ search, page })
       .then(({ data }) => { setItems(data.items); setPages(data.pages); })
       .catch((err) => setError(err.response?.data?.message || 'Cannot reach the server'))
       .finally(() => setLoading(false));
@@ -26,7 +26,7 @@ export default function Items() {
 const remove = async (id) => {
   if (!window.confirm('Delete this item?')) return;
   try {
-    await api.delete(`/items/${id}`);
+    await deleteItem(id);
     setItems(items.filter((i) => i._id !== id));
   } catch (err) {
     setError(err.response?.data?.message || 'Cannot reach the server');
@@ -55,10 +55,10 @@ const logout = () => {
           {items.map((item) => (
             <div className="col-md-4" key={item._id}>
               <div className="card card-body">
-                <h5>{item.name}</h5>
+                <h5><Link to={`/items/${item._id}`}>{item.name}</Link></h5>
                 <p className="mb-0">{item.category} · {item.serialNumber}</p>
                 <small>Condition: {item.condition}</small>
-                {JSON.parse(localStorage.getItem('user'))?.role !== 'admin' && <BorrowForm itemId={item._id} />}
+                {JSON.parse(localStorage.getItem('user'))?.role !== 'admin' && item.condition === 'good' && <BorrowForm itemId={item._id} />}
                 {isAdmin && (
   <div className="mt-2">
     <Link className="btn btn-sm btn-primary me-2" to={`/items/${item._id}/edit`}>Edit</Link>

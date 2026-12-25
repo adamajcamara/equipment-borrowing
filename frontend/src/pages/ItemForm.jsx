@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import api from '../api';
+import { getItem, createItem, updateItem } from '../services/itemService';
 
 export default function ItemForm() {
   const { id } = useParams();
@@ -12,7 +12,7 @@ export default function ItemForm() {
   const showError = (err) => setError(err.response?.data?.message || 'Cannot reach the server');
 
   useEffect(() => {
-    if (id) api.get(`/items/${id}`).then(({ data }) => setForm(data)).catch(showError);
+    if (id) getItem(id).then(({ data }) => setForm(data)).catch(showError);
   }, [id]);
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -22,8 +22,8 @@ export default function ItemForm() {
     setError('');
     setLoading(true);
     try {
-      if (id) await api.put(`/items/${id}`, form);
-      else await api.post('/items', form);
+      if (id) await updateItem(id,form);
+      else await createItem(form);
       navigate('/');
     } catch (err) {
       showError(err);

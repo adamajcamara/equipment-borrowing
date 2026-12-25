@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../api';
+import{ getReservations, updateReservation, deleteReservation } from '../services/reservationService';
 
 export default function Requests() {
   const [list, setList] = useState([]);
@@ -12,7 +12,7 @@ export default function Requests() {
   const isAdmin = JSON.parse(localStorage.getItem('user'))?.role === 'admin';
 
   const load = () => {
-    api.get('/reservations', { params: { status, page } })
+    getReservations({status, page})
       .then(({ data }) => { setList(data.reservations); setPages(data.pages); })
       .catch((err) => setError(err.response?.data?.message || 'Cannot reach the server'))
       .finally(() => setLoading(false));
@@ -32,7 +32,7 @@ export default function Requests() {
 
   const button = (r, value, label, color) => (
     <button className={`btn btn-sm btn-${color} me-2`}
-      onClick={() => act(() => api.put(`/reservations/${r._id}`, { status: value }))}>
+      onClick={() => act(() => updateReservation(r._id, { status: value }))}>
       {label}
     </button>
   );
@@ -51,7 +51,7 @@ export default function Requests() {
       {!loading && list.length === 0 && <p>No requests found.</p>}
       {list.map((r) => (
         <div className="card card-body mb-2" key={r._id}>
-          <h5>{r.item?.name || 'Deleted item'}</h5>
+          <h5><Link to={`/requests/${r._id}`}>{r.item?.name || 'Deleted item'}</Link></h5>
           <p className="mb-1">{r.user?.name} · {r.startDate.slice(0, 10)} to {r.endDate.slice(0, 10)}</p>
           <p>Status: <b>{r.status}</b> {r.overdue && <span className="badge bg-danger">Overdue</span>}</p>
           <div>
@@ -61,7 +61,7 @@ export default function Requests() {
             {r.status === 'pending' && button(r, 'cancelled', 'Cancel', 'secondary')}
             {r.status !== 'approved' && (isAdmin || r.status !== 'returned') && (
               <button className="btn btn-sm btn-outline-danger"
-                onClick={() => window.confirm('Delete this request?') && act(() => api.delete(`/reservations/${r._id}`))}>
+                onClick={() => window.confirm('Delete this request?') && act(() => deleteReservation(r._id))}>
                 Delete
               </button>
             )}
